@@ -4,11 +4,10 @@ import streamlit as st
 from groq import Groq
 import pandas as pd
 import psycopg2
-from dotenv import load_dotenv
+from nlq_chatbot.database.connection import connect_to_live_database
 from nlq_chatbot.database.schema import DB_SCHEMA
+from nlq_chatbot.config.settings import GROQ_API_KEY
 
-
-load_dotenv()
 
 def get_config(key: str) -> str:
     
@@ -34,17 +33,6 @@ client = Groq(api_key=GROQ_API_KEY)
 
 
 
-@st.cache_resource
-def connect_to_live_database():
-    """Establishes a connection to the PostgreSQL instance (e.g. Neon)."""
-    return psycopg2.connect(
-        host=DB_HOST,
-        dbname=DB_NAME,
-        user=DB_USER,
-        password=DB_PASSWORD,
-        port=DB_PORT,
-        sslmode="require",
-    )
 
 def get_db_connection():
     """Returns a live DB connection, transparently reconnecting if the
