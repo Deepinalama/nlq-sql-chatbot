@@ -5,7 +5,7 @@ from groq import Groq
 import pandas as pd
 import psycopg2
 from dotenv import load_dotenv
-from schema import DB_SCHEMA
+from nlq_chatbot.database.schema import DB_SCHEMA
 
 
 load_dotenv()
