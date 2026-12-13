@@ -1,3 +1,4 @@
+import pandas as pd
 import psycopg2
 import streamlit as st
 
@@ -21,3 +22,23 @@ def connect_to_live_database():
         port=DB_PORT,
         sslmode="require",
     )
+
+
+def get_db_connection():
+    """Returns a live DB connection, transparently reconnecting if the
+    cached one has died (e.g. Neon auto-suspended it after inactivity)."""
+    conn = connect_to_live_database()
+    try:
+        if conn.closed != 0:
+            raise psycopg2.OperationalError("cached connection is closed")
+        cur = conn.cursor()
+        cur.execute("SELECT 1")
+        cur.close()
+    except (psycopg2.OperationalError, psycopg2.InterfaceError):
+        connect_to_live_database.clear()
+        conn = connect_to_live_database()
+    return conn
+
+
+def run_query(sql: str) -> pd.DataFrame:
+    return pd.read_sql_query(sql, get_db_connection())

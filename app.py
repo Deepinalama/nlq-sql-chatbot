@@ -1,54 +1,15 @@
-import os
 import re
 import streamlit as st
 from groq import Groq
-import pandas as pd
-import psycopg2
-from nlq_chatbot.database.connection import connect_to_live_database
+from nlq_chatbot.database.connection import run_query
 from nlq_chatbot.database.schema import DB_SCHEMA
 from nlq_chatbot.config.settings import GROQ_API_KEY
 
 
-def get_config(key: str) -> str:
-    
-    try:
-        if key in st.secrets:
-            return st.secrets[key]
-    except FileNotFoundError:
-        pass
-    value = os.getenv(key)
-    if not value:
-        st.error(f"Missing required config value: {key}")
-        st.stop()
-    return value
-
-GROQ_API_KEY = get_config("GROQ_API_KEY")
-DB_HOST = get_config("DB_HOST")
-DB_PORT = get_config("DB_PORT")
-DB_NAME = get_config("DB_NAME")
-DB_USER = get_config("DB_USER")
-DB_PASSWORD = get_config("DB_PASSWORD")
 
 client = Groq(api_key=GROQ_API_KEY)
 
 
-
-
-def get_db_connection():
-    """Returns a live DB connection, transparently reconnecting if the
-    cached one has died (e.g. Neon auto-suspended it after inactivity)."""
-    conn = connect_to_live_database()
-    try:
-       
-        if conn.closed != 0:
-            raise psycopg2.OperationalError("cached connection is closed")
-        cur = conn.cursor()
-        cur.execute("SELECT 1")
-        cur.close()
-    except (psycopg2.OperationalError, psycopg2.InterfaceError):
-        connect_to_live_database.clear()  
-        conn = connect_to_live_database()  
-    return conn
 
 
 
@@ -131,7 +92,7 @@ if user_question:
                     "Try rephrasing your question."
                 )
             else:
-                df_results = pd.read_sql_query(generated_sql, get_db_connection())
+                df_results = run_query(generated_sql)
 
                 st.markdown("Query Results")
                 if not df_results.empty:
