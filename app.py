@@ -4,7 +4,7 @@ from groq import Groq
 from nlq_chatbot.database.connection import run_query
 from nlq_chatbot.database.schema import DB_SCHEMA
 from nlq_chatbot.config.settings import GROQ_API_KEY
-
+from nlq_chatbot.security.sql_guard import is_safe_select
 
 
 client = Groq(api_key=GROQ_API_KEY)
