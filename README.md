@@ -37,12 +37,22 @@ Ask questions about ecommerce data in plain English — no setup required, just 
  Project Structure
 
 ```
-nlq-sql-chatbot/
-├── app.py              # Main Streamlit application
-├── schema.py           # Database schema definitions for LLM context
-├── requirements.txt    # Python dependencies
-├── .env.example        # Environment variables template
-└── .gitignore
+nlq_sql_chatbot/
+├── app.py                  # Streamlit UI
+├── nlq_chatbot/
+│   ├── config/settings.py  # secrets and env vars
+│   ├── database/
+│   │   ├── connection.py   # connection + run_query
+│   │   └── schema.py       # schema given to the LLM
+│   ├── llm/
+│   │   ├── client.py       # Groq call
+│   │   └── prompts.py      # system prompt
+│   └── security/
+│       └── sql_guard.py    # SELECT-only validation
+├── tests/
+│   └── test_sql_guard.py
+├── docs/architecture.md
+└── requirements.txt
 ```
 
 ---
